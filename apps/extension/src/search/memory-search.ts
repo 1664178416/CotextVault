@@ -336,13 +336,20 @@ function makeSnippet(
   const visibleText = redactionSensitivity ? redactProtectedText(normalized, redactionSensitivity) : normalized;
   const lower = visibleText.toLowerCase();
   const index = lower.indexOf(term.toLowerCase());
+  const redactedIndex = index < 0 ? lower.indexOf("[redacted_") : -1;
+  const focusIndex = index >= 0 ? index : Math.max(0, redactedIndex);
+  const focusLength = index >= 0
+    ? term.length
+    : redactedIndex >= 0
+      ? visibleText.indexOf("]", redactedIndex) - redactedIndex + 1
+      : 0;
 
-  if (index < 0 || visibleText.length <= radius * 2) {
+  if (visibleText.length <= radius * 2) {
     return visibleText;
   }
 
-  const start = Math.max(0, index - radius);
-  const end = Math.min(visibleText.length, index + term.length + radius);
+  const start = Math.max(0, focusIndex - radius);
+  const end = Math.min(visibleText.length, focusIndex + focusLength + radius);
   const prefix = start > 0 ? "..." : "";
   const suffix = end < visibleText.length ? "..." : "";
 

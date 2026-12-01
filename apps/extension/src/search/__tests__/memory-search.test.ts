@@ -600,6 +600,21 @@ describe("memory search", () => {
     expect(snippet).not.toContain(secret.slice(-20));
   });
 
+  it("keeps snippets bounded when the matching term is redacted", () => {
+    const [result] = rankMemoryCards(
+      [card({ body: `${"A".repeat(1200)} alice@example.com ${"B".repeat(1200)}` })],
+      "alice@example.com",
+      { status: "accepted" }
+    );
+    const snippet = result?.snippets.find((item) => item.field === "body")?.text ?? "";
+
+    expect(snippet).toContain("[REDACTED_EMAIL]");
+    expect(snippet).not.toContain("alice@example.com");
+    expect(snippet.length).toBeLessThan(150);
+    expect(snippet).toMatch(/^\.\.\./);
+    expect(snippet).toMatch(/\.\.\.$/);
+  });
+
   it("returns search snippets for matched fields", () => {
     const [result] = rankMemoryCards(
       [
