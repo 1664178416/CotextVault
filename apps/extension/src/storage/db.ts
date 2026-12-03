@@ -1192,24 +1192,32 @@ export async function importVault(vault: VaultExport): Promise<ImportVaultResult
   const turnStore = transaction.objectStore(STORES.turns);
   const cardStore = transaction.objectStore(STORES.cards);
   let turnCount = 0;
+  let requestError: unknown;
+
+  const add = (store: IDBObjectStore, value: unknown): void => {
+    const request = store.add(value);
+    request.onerror = () => {
+      requestError = request.error;
+    };
+  };
 
   try {
     for (const archiveWithTurns of vault.archives) {
-      archiveStore.add(archiveWithTurns.archive);
+      add(archiveStore, archiveWithTurns.archive);
 
       for (const turn of archiveWithTurns.turns) {
-        turnStore.add(turn);
+        add(turnStore, turn);
         turnCount += 1;
       }
     }
 
     for (const card of vault.memoryCards) {
-      cardStore.add(card);
+      add(cardStore, card);
     }
 
     await transactionDone(transaction);
   } catch (error) {
-    throw new Error(`Import would overwrite existing ContextVault data (${formatIndexedDbError(error)}).`);
+    throw new Error(`Import would overwrite existing ContextVault data (${formatIndexedDbError(requestError ?? error)}).`);
   }
 
   return {
@@ -1220,13 +1228,26 @@ export async function importVault(vault: VaultExport): Promise<ImportVaultResult
 }
 
 function formatIndexedDbError(error: unknown): string {
-  if (error instanceof Error && error.name) {
+  if (isErrorLike(error) && error.name && error.name !== "Error") {
     return error.name;
   }
 
-  if (error instanceof Error) {
+  if (isErrorLike(error) && error.message) {
     return error.message;
   }
 
   return "IndexedDB transaction failed";
+}
+
+function isErrorLike(value: unknown): value is { name?: string; message?: string } {
+  if (value instanceof Error) {
+    return true;
+  }
+
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const candidate = value as { name?: unknown; message?: unknown };
+  return typeof candidate.name === "string" || typeof candidate.message === "string";
 }

@@ -147,7 +147,7 @@ describe("IndexedDB vault storage", () => {
         ],
         memoryCards: []
       })
-    ).rejects.toThrow("Import would overwrite existing ContextVault data");
+    ).rejects.toThrow("Import would overwrite existing ContextVault data (ConstraintError)");
 
     const exported = await exportVault();
 
