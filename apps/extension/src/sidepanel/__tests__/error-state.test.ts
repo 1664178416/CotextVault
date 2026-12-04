@@ -35,4 +35,9 @@ describe("side panel error state", () => {
   it("does not split a surrogate pair while truncating display errors", () => {
     expect(sanitizeDisplayErrorMessage(`${"x".repeat(6)}🙂tail`, 10)).toBe(`${"x".repeat(6)}...`);
   });
+
+  it("never exceeds a short display error limit", () => {
+    expect(sanitizeDisplayErrorMessage("Too long", 2)).toBe("..");
+    expect(sanitizeDisplayErrorMessage("Too long", 0)).toBe("");
+  });
 });

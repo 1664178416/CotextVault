@@ -5,6 +5,7 @@ import {
   isMainWorldNetworkMessage,
   isRuntimeRequest,
   isVaultExport,
+  formatValidationIssueMessage,
   formatValidationIssues,
   MAX_CAPTURE_WARNING_COUNT,
   MAX_CONTENT_HASH_LENGTH,
@@ -82,6 +83,13 @@ const vault: VaultExport = {
 };
 
 describe("vault export validation", () => {
+  it("keeps short validation error limits exact", () => {
+    expect(formatValidationIssueMessage("Invalid value", { maxMessageLength: 2 })).toBe("..");
+    expect(formatValidationIssues([{ path: "$.title", message: "Invalid value" }], { maxMessageLength: 0 })).toBe(
+      "$.title: "
+    );
+  });
+
   it("accepts a valid ContextVault export", () => {
     expect(isVaultExport(vault)).toBe(true);
   });

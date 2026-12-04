@@ -102,6 +102,10 @@ export function formatValidationIssueMessage(
   const sensitivity = redactSensitive ? classifySensitivity(message) : "normal";
   const formatted = sensitivity === "normal" ? message : redactProtectedText(message, sensitivity);
 
+  if (maxMessageLength <= 3 && formatted.length > maxMessageLength) {
+    return ".".repeat(Math.max(0, maxMessageLength));
+  }
+
   return formatted.length > maxMessageLength ? `${formatted.slice(0, Math.max(0, maxMessageLength - 3)).trim()}...` : formatted;
 }
 

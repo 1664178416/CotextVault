@@ -20,6 +20,10 @@ export function sanitizeDisplayErrorMessage(message: string, maxLength = MAX_DIS
   const sensitivity = classifySensitivity(normalized);
   const sanitized = sensitivity === "normal" ? normalized : redactProtectedText(normalized, sensitivity);
 
+  if (maxLength <= 3 && sanitized.length > maxLength) {
+    return ".".repeat(Math.max(0, maxLength));
+  }
+
   return sanitized.length > maxLength
     ? `${truncateToCodePointBoundary(sanitized, Math.max(0, maxLength - 3)).trim()}...`
     : sanitized;
