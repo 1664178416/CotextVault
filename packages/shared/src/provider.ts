@@ -11,6 +11,11 @@ export function detectProviderFromUrl(url?: string): ProviderId {
 
   try {
     const parsed = new URL(url);
+
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "unknown";
+    }
+
     const host = parsed.hostname.toLowerCase();
 
     if (CHATGPT_HOSTS.has(host)) {
