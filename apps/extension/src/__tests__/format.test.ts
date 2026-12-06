@@ -200,6 +200,17 @@ describe("markdown formatting", () => {
     expect(markdown).not.toContain("<b>Custom Export</b>");
   });
 
+  it("keeps multiline memory titles on one Markdown heading line", () => {
+    const markdown = formatMemoryCardsAsMarkdown([
+      card({
+        title: "Decision\n- injected list item"
+      })
+    ]);
+
+    expect(markdown).toContain("### Decision - injected list item");
+    expect(markdown).not.toContain("### Decision\n- injected list item");
+  });
+
   it("omits Markdown tags that become empty after sanitizing", () => {
     const markdown = formatMemoryCardsAsMarkdown(
       [

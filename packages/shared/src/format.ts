@@ -131,7 +131,7 @@ export function formatMemoryCardsAsMarkdown(
       const card = normalizeMemoryCardForType(rawCard);
       const effectiveSensitivity = getEffectiveMemorySensitivity(card);
 
-      lines.push(`### ${formatMarkdownText(card.title, options, effectiveSensitivity)}`, "");
+      lines.push(`### ${formatMarkdownHeading(card.title, options, effectiveSensitivity)}`, "");
       lines.push(formatMarkdownText(card.body, options, effectiveSensitivity).trim(), "");
       lines.push(`- Type: ${escapeMarkdownHtml(getMemoryTypeLabel(card.type))}`);
       lines.push(`- Card id: ${escapeMarkdownHtml(formatMemoryCardIdentifier(card.id))}`);
@@ -217,6 +217,14 @@ function formatMarkdownText(
   sensitivity?: Sensitivity
 ): string {
   return escapeMarkdownHtml(formatPossiblyRedacted(text, options, sensitivity));
+}
+
+function formatMarkdownHeading(
+  text: string,
+  options: { redactSensitive?: boolean },
+  sensitivity?: Sensitivity
+): string {
+  return formatMarkdownText(text.replace(/\s+/g, " ").trim(), options, sensitivity);
 }
 
 function escapeMarkdownHtml(text: string): string {
