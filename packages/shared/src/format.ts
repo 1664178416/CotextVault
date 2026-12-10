@@ -76,18 +76,20 @@ export function buildMemoryCardsPromptContext(
   const lines = ["Relevant Context:"];
   const includedCards: MemoryCard[] = [];
   const omittedCards: MemoryCard[] = [];
+  let currentLength = lines[0].length;
 
   for (const card of normalizedCards) {
     const cardLines = formatPromptCardLines(card, options);
-    const nextLines = [...lines, ...cardLines];
-    const candidateWithoutOmissionText = nextLines.join("\n");
+    const cardText = cardLines.join("\n");
+    const candidateLength = currentLength + 1 + cardText.length;
 
-    if (maxLength !== undefined && candidateWithoutOmissionText.length > maxLength) {
+    if (maxLength !== undefined && candidateLength > maxLength) {
       omittedCards.push(card);
       continue;
     }
 
     lines.push(...cardLines);
+    currentLength = candidateLength;
     includedCards.push(card);
   }
 
