@@ -2,7 +2,7 @@ import {
   classifySensitivity,
   formatCount,
   redactProtectedText,
-  truncateToCodePointBoundary,
+  truncateText,
   type CaptureWarning,
   type Sensitivity
 } from "@contextvault/shared";
@@ -122,7 +122,7 @@ function sanitizeWarningMessage(warning: CaptureWarning): string {
   const message =
     sensitivity === "normal" ? warning.message : redactProtectedText(warning.message, sensitivity);
 
-  return truncateDisplayText(message, MAX_DISPLAY_WARNING_MESSAGE_LENGTH);
+  return truncateText(message, MAX_DISPLAY_WARNING_MESSAGE_LENGTH);
 }
 
 function warningCodeSensitivity(code: string): Sensitivity {
@@ -182,14 +182,4 @@ function normalizeMaxItems(maxItems: number): number {
   }
 
   return Math.max(1, Math.floor(maxItems));
-}
-
-function truncateDisplayText(text: string, maxLength: number): string {
-  const normalized = text.replace(/\s+/g, " ").trim();
-
-  if (normalized.length <= maxLength) {
-    return normalized;
-  }
-
-  return `${truncateToCodePointBoundary(normalized, Math.max(0, maxLength - 3)).trim()}...`;
 }
