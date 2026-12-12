@@ -43,6 +43,7 @@ import { classifySensitivity, redactProtectedText } from "./privacy";
 import { isLikelyCapturableNetworkResponse } from "./network-capture";
 import { isSupportedProvider } from "./provider";
 import { normalizeTag } from "./tags";
+import { truncateToCodePointBoundary } from "./text";
 
 export interface VaultValidationIssue {
   path: string;
@@ -106,7 +107,9 @@ export function formatValidationIssueMessage(
     return ".".repeat(Math.max(0, maxMessageLength));
   }
 
-  return formatted.length > maxMessageLength ? `${formatted.slice(0, Math.max(0, maxMessageLength - 3)).trim()}...` : formatted;
+  return formatted.length > maxMessageLength
+    ? `${truncateToCodePointBoundary(formatted, Math.max(0, maxMessageLength - 3)).trim()}...`
+    : formatted;
 }
 
 const MEMORY_CARD_STATUSES = new Set<MemoryCardStatus>([

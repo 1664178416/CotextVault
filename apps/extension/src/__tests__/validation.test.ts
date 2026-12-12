@@ -90,6 +90,10 @@ describe("vault export validation", () => {
     );
   });
 
+  it("does not split surrogate pairs while truncating validation errors", () => {
+    expect(formatValidationIssueMessage(`${"x".repeat(4)}🙂tail`, { maxMessageLength: 8 })).toBe("xxxx...");
+  });
+
   it("accepts a valid ContextVault export", () => {
     expect(isVaultExport(vault)).toBe(true);
   });
