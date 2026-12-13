@@ -10,6 +10,7 @@ import {
   parseRecallSearchTerms,
   redactProtectedText,
   sortMemoryCardsForRecall,
+  truncateToCodePointBoundary,
   type MemoryCard,
   type MemoryCardStatus,
   type MemoryCardType,
@@ -318,7 +319,7 @@ function truncateMatchedTerm(term: string): string {
     return term;
   }
 
-  return `${term.slice(0, MAX_MATCHED_TERM_LENGTH - 3)}...`;
+  return `${truncateToCodePointBoundary(term, MAX_MATCHED_TERM_LENGTH - 3)}...`;
 }
 
 function makeFullSnippet(sourceText: string, redactionSensitivity: Sensitivity | undefined): string {

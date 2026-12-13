@@ -896,4 +896,15 @@ describe("memory search", () => {
     expect(result?.snippets[0]?.matchedTerms[0]).toHaveLength(64);
     expect(result?.snippets[0]?.matchedTerms[0]).toMatch(/\.\.\.$/);
   });
+
+  it("does not split surrogate pairs while truncating matched terms", () => {
+    const longTerm = `${"x".repeat(60)}🙂tail`;
+    const [result] = rankMemoryCards(
+      [card({ title: longTerm })],
+      longTerm,
+      { status: "accepted" }
+    );
+
+    expect(result?.snippets[0]?.matchedTerms[0]).toBe(`${"x".repeat(60)}...`);
+  });
 });
