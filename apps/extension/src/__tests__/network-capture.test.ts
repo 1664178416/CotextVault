@@ -15,6 +15,9 @@ describe("MAIN world network capture policy", () => {
     expect(
       isLikelyCapturableNetworkResponse("https://claude.ai/api/organizations/abc/chat_conversations/xyz/completion", "text/event-stream")
     ).toBe(true);
+    expect(
+      isLikelyCapturableNetworkResponse("https://chatgpt.com/backend-api/conversation", "application/problem+json")
+    ).toBe(true);
   });
 
   it("rejects ordinary JSON endpoints even on supported AI origins", () => {
@@ -29,6 +32,12 @@ describe("MAIN world network capture policy", () => {
     ).toBe(false);
     expect(
       isLikelyCapturableNetworkResponse("https://chatgpt.com/backend-api/conversation", "")
+    ).toBe(false);
+    expect(
+      isLikelyCapturableNetworkResponse("https://chatgpt.com/backend-api/conversation", "application/not-json")
+    ).toBe(false);
+    expect(
+      isLikelyCapturableNetworkResponse("https://chatgpt.com/backend-api/conversation", "image/json")
     ).toBe(false);
   });
 });
