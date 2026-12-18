@@ -673,6 +673,16 @@ describe("memory search", () => {
     expect(result?.snippets).toEqual([]);
   });
 
+  it("clamps invalid result limits instead of passing negative values to slice", () => {
+    const results = rankMemoryCards(
+      [card({ id: "first" }), card({ id: "second" })],
+      "",
+      { status: "accepted", limit: -1 }
+    );
+
+    expect(results).toEqual([]);
+  });
+
   it("treats field-only or punctuation-only queries as recall lists", () => {
     const results = rankMemoryCards(
       [

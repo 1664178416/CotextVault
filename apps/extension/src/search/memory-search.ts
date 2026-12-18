@@ -23,13 +23,14 @@ import {
 
 const MAX_MATCHED_TERMS_PER_SNIPPET = 4;
 const MAX_MATCHED_TERM_LENGTH = 64;
+const DEFAULT_SEARCH_RESULT_LIMIT = 30;
 
 export function rankMemoryCards(
   cards: MemoryCard[],
   query: string,
   options: { status?: MemoryCardStatus; memoryType?: MemoryCardType; memoryScope?: MemoryScope; limit?: number } = {}
 ): SearchResult[] {
-  const limit = options.limit ?? 30;
+  const limit = normalizeSearchResultLimit(options.limit);
   const status = options.status;
   const filteredCards = cards.map(getSafeMemoryCardForRead).map(normalizeMemoryCardForType).filter((card) => {
     if (status && card.status !== status) {
@@ -76,6 +77,14 @@ function recallResults(cards: MemoryCard[], limit: number): SearchResult[] {
       matchedFields: [],
       snippets: []
     }));
+}
+
+function normalizeSearchResultLimit(limit: number | undefined): number {
+  if (limit === undefined || !Number.isFinite(limit)) {
+    return DEFAULT_SEARCH_RESULT_LIMIT;
+  }
+
+  return Math.max(0, Math.floor(limit));
 }
 
 function scoreCard(card: MemoryCard, terms: string[]): SearchResult {
