@@ -358,10 +358,22 @@ function makeSnippet(
     return visibleText;
   }
 
-  const start = Math.max(0, focusIndex - radius);
-  const end = Math.min(visibleText.length, focusIndex + focusLength + radius);
+  const rawStart = Math.max(0, focusIndex - radius);
+  const rawEnd = Math.min(visibleText.length, focusIndex + focusLength + radius);
+  const start = isInsideSurrogatePair(visibleText, rawStart) ? rawStart + 1 : rawStart;
+  const end = isInsideSurrogatePair(visibleText, rawEnd) ? rawEnd - 1 : rawEnd;
   const prefix = start > 0 ? "..." : "";
   const suffix = end < visibleText.length ? "..." : "";
 
   return `${prefix}${visibleText.slice(start, end)}${suffix}`;
+}
+
+function isInsideSurrogatePair(text: string, index: number): boolean {
+  if (index <= 0 || index >= text.length) {
+    return false;
+  }
+
+  const previous = text.charCodeAt(index - 1);
+  const next = text.charCodeAt(index);
+  return previous >= 0xd800 && previous <= 0xdbff && next >= 0xdc00 && next <= 0xdfff;
 }

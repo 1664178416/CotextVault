@@ -615,6 +615,15 @@ describe("memory search", () => {
     expect(snippet).toMatch(/\.\.\.$/);
   });
 
+  it("does not split emoji at either search snippet boundary", () => {
+    const body = `${"x".repeat(55)}🙂${"x".repeat(43)}target${"x".repeat(43)}🙂${"x".repeat(50)}`;
+    const [result] = rankMemoryCards([card({ body })], "target", { status: "accepted" });
+    const snippet = result?.snippets.find((item) => item.field === "body")?.text;
+
+    expect(snippet).toBe(`...${"x".repeat(43)}target${"x".repeat(43)}...`);
+    expect(snippet).not.toContain("\ufffd");
+  });
+
   it("returns search snippets for matched fields", () => {
     const [result] = rankMemoryCards(
       [
